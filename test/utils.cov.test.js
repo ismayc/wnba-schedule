@@ -262,6 +262,14 @@ describe('isUpNext — the next unplayed game for either team', () => {
     const otherTeams = g('o', '2026-09-03T00:00:00Z', 'LV', 'NY')
     expect(isUpNext(target, [playedEarlier, voidEarlier, otherTeams, target])).toBe(true)
   })
+
+  it('is true for a game in progress, whose live score does not mark it played', () => {
+    const live = g('n', '2026-09-05T00:00:00Z', 'MIN', 'SEA', { score: [70, 68], live: true })
+    const later = g('r', '2026-09-08T00:00:00Z', 'SEA', 'MIN')
+    expect(isUpNext(live, [live, later])).toBe(true)
+    // The live game is still each team's next, so the later one is not.
+    expect(isUpNext(later, [live, later])).toBe(false)
+  })
 })
 
 // ── ics.js remaining branch ───────────────────────────────────────────────

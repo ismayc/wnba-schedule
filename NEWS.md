@@ -4,6 +4,10 @@ A dated changelog for The WNBA Schedule. Each heading is a calendar
 day; bullet points capture every change made that day (features, fixes,
 data/source updates, deployment). Newest day on top.
 
+## 2026-11-27
+
+- **The injury report stays on the Matchup tab while a game is live.** The report showed only for a team's next unplayed game, and a live score counted as played, so the report went away at tip-off. A live game now still counts as next; a final game still hides the report. The same rule hid the NBA viewer's injury report during the Knicks and Heat game on November 27, 2026, so the fix came here too.
+
 ## 2026-11-10
 
 - **The refresh runs again after ESPN retired the Connecticut Sun.** On November 1, 2026, ESPN marked Connecticut (id 18) inactive and took it off its current team list, as its 2027 season lists the Houston Comets in that place. The 2026 season still has all 15 teams, but the refresh kept only teams on the current list, so the roster guard refused every run for 9 days ("the team list changed from 15 teams to 14. gone: CON"; issue #8). A team in the season's conferences that is not on the current list now comes from its own team record. Team schedules are fetched by team id, because ESPN answers 400 for an inactive team's abbreviation.
