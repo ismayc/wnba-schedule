@@ -5,7 +5,7 @@
 // CON"), and once that was fixed, six CON-only players fell out of the leaderboards.
 
 import { describe, it, expect } from 'vitest'
-import { splitFranchises } from '../scripts/lib/franchises.mjs'
+import { splitFranchises, formerTeams } from '../scripts/lib/franchises.mjs'
 import { committedOffRoster } from '../scripts/leaders.mjs'
 
 const team = (id, abbreviation) => ({ id, abbreviation })
@@ -69,5 +69,29 @@ describe('committedOffRoster', () => {
     expect(committedOffRoster([{ id: 7, name: 'X' }], new Set())).toEqual([
       { id: '7', name: 'X', short: 'X', pos: null, current: null },
     ])
+  })
+})
+
+describe('formerTeams', () => {
+  const t = (abbr, displayName) => ({ abbr, displayName })
+  const con = t('CON', 'Connecticut Sun')
+  const hou = t('HOU', 'Houston Comets')
+  const lv = t('LV', 'Las Vegas Aces')
+
+  it('keeps a franchise the new season no longer has (the 2027 rollover: CON out, HOU in)', () => {
+    expect(formerTeams([con, lv], [], [hou, lv])).toEqual([con])
+  })
+
+  it('carries earlier former franchises forward through an ordinary refresh', () => {
+    expect(formerTeams([hou, lv], [con], [hou, lv])).toEqual([con])
+  })
+
+  it('drops a franchise that is current again', () => {
+    expect(formerTeams([hou, lv], [con], [con, hou, lv])).toEqual([])
+  })
+
+  it('sorts by display name and lists each abbreviation once', () => {
+    const sea = t('SEA', 'Seattle Storm')
+    expect(formerTeams([sea, con], [con], [lv]).map((x) => x.abbr)).toEqual(['CON', 'SEA'])
   })
 })

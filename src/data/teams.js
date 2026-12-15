@@ -156,6 +156,21 @@ export const TEAMS = [
   }
 ]
 
-export const TEAM_BY_ABBR = Object.fromEntries(TEAMS.map((t) => [t.abbr, t]))
+// Franchises no longer in the league, for the seasons in the archive that had them.
+// Not in TEAMS or ALL_ABBRS, so the current season never tables them.
+export const FORMER_TEAMS = [
+  {
+    "id": "18",
+    "abbr": "CON",
+    "slug": "con",
+    "name": "Sun",
+    "location": "Connecticut",
+    "displayName": "Connecticut Sun",
+    "color": "#f05023",
+    "altColor": "#0a2240"
+  }
+]
+
+export const TEAM_BY_ABBR = Object.fromEntries([...FORMER_TEAMS, ...TEAMS].map((t) => [t.abbr, t]))
 
 export const ALL_ABBRS = TEAMS.map((t) => t.abbr)

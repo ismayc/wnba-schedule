@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import * as liveSchedule from '../../src/data/schedule.js'
 import * as liveLeaders from '../../src/data/leaders.js'
 import * as liveTeams from '../../src/data/teams.js'
+import { countsForStandings } from '../../src/utils/standings.js'
 import * as frozenSchedule from '../fixtures/frozen/schedule.js'
 import * as frozenLeaders from '../fixtures/frozen/leaders.js'
 import * as frozenTeams from '../fixtures/frozen/teams.js'
@@ -37,9 +38,16 @@ describe('frozen stand-ins keep the shape of the live modules', () => {
   // mistakes (the first playoff game carries a round and a series the September board
   // never had), and a check on them would block a correct refresh. Export names and
   // constants only change when the fetch script changes, which arrives by a human push.
+  // Between a rollover and tip-off the player list is empty: the 2027 rollover
+  // (December 15, 2026) committed 375 unplayed games and 0 players. Nothing is there to
+  // check then, but once one game counts, an empty list is a broken fetch, not a quiet
+  // pass.
   it('player and team rows keep the fields the code reads by name', () => {
-    for (const k of ['id', 'name', 'team', 'teams', 'pos', 'gamesPlayed']) {
-      expect(fieldsOf(liveLeaders.PLAYERS), k).toContain(k)
+    const started = liveSchedule.GAMES.some(countsForStandings)
+    if (started || liveLeaders.PLAYERS.length) {
+      for (const k of ['id', 'name', 'team', 'teams', 'pos', 'gamesPlayed']) {
+        expect(fieldsOf(liveLeaders.PLAYERS), k).toContain(k)
+      }
     }
     for (const k of ['abbr']) expect(fieldsOf(liveTeams.TEAMS), k).toContain(k)
   })

@@ -20,9 +20,12 @@ import {
 } from './leaders.mjs'
 import { CONCURRENCY, mapLimit, fetchRetry, getJson } from './lib/fetch.mjs'
 import { createDataWriter } from './lib/stamp.mjs'
-import { splitFranchises } from './lib/franchises.mjs'
-import { SEASON as COMMITTED_SEASON, TEAMS as COMMITTED_TEAMS } from '../src/data/teams.js'
+import { splitFranchises, formerTeams } from './lib/franchises.mjs'
+// A namespace import, because FORMER_TEAMS is absent from a teams.js written before it existed.
+import * as committedTeams from '../src/data/teams.js'
 import { PLAYERS as COMMITTED_PLAYERS } from '../src/data/leaders.js'
+
+const { SEASON: COMMITTED_SEASON, TEAMS: COMMITTED_TEAMS } = committedTeams
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 // Both feeds live on site.web.api, NOT site.api. They serve the same `apis/site/v2`
@@ -760,13 +763,17 @@ async function main() {
   // Logos are keyed by slug and resolved at render time from /logos/, so the committed
   // data carries no absolute ESPN URLs.
   const teamData = teams.map(({ logo, logoDark, ...t }) => t)
+  const former = formerTeams(COMMITTED_TEAMS, committedTeams.FORMER_TEAMS ?? [], teamData)
 
   await data.write(
     join(ROOT, 'src/data/teams.js'),
     banner(`${SITE}/teams`) +
       `export const SEASON = ${SEASON}\n\n` +
       `export const TEAMS = ${JSON.stringify(teamData, null, 2)}\n\n` +
-      `export const TEAM_BY_ABBR = Object.fromEntries(TEAMS.map((t) => [t.abbr, t]))\n\n` +
+      `// Franchises no longer in the league, for the seasons in the archive that had them.\n` +
+      `// Not in TEAMS or ALL_ABBRS, so the current season never tables them.\n` +
+      `export const FORMER_TEAMS = ${JSON.stringify(former, null, 2)}\n\n` +
+      `export const TEAM_BY_ABBR = Object.fromEntries([...FORMER_TEAMS, ...TEAMS].map((t) => [t.abbr, t]))\n\n` +
       `export const ALL_ABBRS = TEAMS.map((t) => t.abbr)\n`
   )
 

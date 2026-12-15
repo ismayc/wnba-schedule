@@ -12,9 +12,11 @@ export const CONFERENCES = { E: 'Eastern Conference', W: 'Western Conference' }
 export const PLAYOFF_SPOTS = 8
 
 // Conference assignment isn't in ESPN's team feed, so it lives here. Verified against
-// the standings endpoint's E/W grouping.
+// the standings endpoint's E/W grouping. Houston joined the East for 2027 (ESPN's 2027
+// conference groups, checked December 15, 2026), in place of Connecticut. CON stays for
+// the archived seasons that had it.
 export const CONFERENCE_BY_ABBR = {
-  ATL: 'E', CHI: 'E', CON: 'E', IND: 'E', NY: 'E', TOR: 'E', WSH: 'E',
+  ATL: 'E', CHI: 'E', CON: 'E', HOU: 'E', IND: 'E', NY: 'E', TOR: 'E', WSH: 'E',
   DAL: 'W', GS: 'W', LA: 'W', LV: 'W', MIN: 'W', PHX: 'W', POR: 'W', SEA: 'W',
 }
 
