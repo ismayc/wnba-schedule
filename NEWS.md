@@ -4,6 +4,10 @@ A dated changelog for The WNBA Schedule. Each heading is a calendar
 day; bullet points capture every change made that day (features, fixes,
 data/source updates, deployment). Newest day on top.
 
+## 2026-12-15
+
+- **The season rollover can draft its PR again.** The league published the 2027 schedule (375 games), and the first real run of the rollover step failed with "games is not iterable". Since September 30, 2026, the schedule fetch returns games and undecided playoff slots separately, and the history script still expected a plain list. A rehearsal showed a second failure behind it: the roster guard refused 2027 because the Houston Comets replace the Connecticut Sun. The rollover step now allows a roster change, and the draft PR asks for a check of the team list.
+
 ## 2026-11-27
 
 - **The injury report stays on the Matchup tab while a game is live.** The report showed only for a team's next unplayed game, and a live score counted as played, so the report went away at tip-off. A live game now still counts as next; a final game still hides the report. The same rule hid the NBA viewer's injury report during the Knicks and Heat game on November 27, 2026, so the fix came here too.

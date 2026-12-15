@@ -190,6 +190,15 @@ const serialiseSeason = (s) =>
     `  },`,
   ].join('\n')
 
+// One season, fetched and summarised. Exported so a test can run the fetch and the
+// summary together: on 2026-12-15 the first rollover run died here because fetchSchedule
+// had started returning { games, pending } and this caller still read a bare array.
+export async function fetchSeason(teams, year) {
+  const { games } = await fetchSchedule(teams, year)
+  const leaderRows = await fetchLeaders(year)
+  return { games, season: summarise(year, games, leaderRows) }
+}
+
 async function main() {
   if (FROM < 2022) throw new Error('the all-series playoff format starts in 2022')
   if (TO < FROM) throw new Error(`--to ${TO} is before --from ${FROM}`)
@@ -200,9 +209,7 @@ async function main() {
   const seasons = []
   for (let year = TO; year >= FROM; year--) {
     console.log(`Season ${year}…`)
-    const games = await fetchSchedule(teams, year)
-    const leaderRows = await fetchLeaders(year)
-    const s = summarise(year, games, leaderRows)
+    const { games, season: s } = await fetchSeason(teams, year)
 
     if (!s.champion) {
       console.log(`  skipped — no champion yet (${games.length} games)`)

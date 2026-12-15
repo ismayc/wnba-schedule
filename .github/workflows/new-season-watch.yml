@@ -88,9 +88,11 @@ jobs:
           ## Rolling over
 
           1. Archive the finished season first — \`node scripts/fetch-history.mjs\`
-          2. Pull the new one — \`node scripts/fetch-schedule.mjs --season $YEAR --allow-shrink\`
+          2. Pull the new one — \`node scripts/fetch-schedule.mjs --season $YEAR --allow-shrink --allow-roster-change\`
              (\`--allow-shrink\` is required: the committed season has more games than a
-             freshly published schedule, and the shrink guard refuses that by default.)
+             freshly published schedule, and the shrink guard refuses that by default.
+             \`--allow-roster-change\` lets a franchise join or leave between seasons;
+             check the \`teams.js\` diff for who did.)
           3. Expect the suite to fail. Tests pinned to the committed data are the
              annual rollover chore, not a regression — reach for the rollover-proof
              fixture recipe the NBA repo used (archive-as-fixture, frozen rows).
@@ -137,7 +139,10 @@ jobs:
           node scripts/fetch-history.mjs
           # --allow-shrink is required: a freshly published season has fewer games than
           # the finished one it replaces, and the shrink guard refuses that by default.
-          node scripts/fetch-schedule.mjs --season "$YEAR" --allow-shrink
+          # --allow-roster-change too: franchises join and leave between seasons (2027 has
+          # Houston in place of Connecticut), and the roster guard refuses any difference.
+          # Safe here because this only drafts a PR, where a human reads the teams.js diff.
+          node scripts/fetch-schedule.mjs --season "$YEAR" --allow-shrink --allow-roster-change
 
           if git diff --quiet -- src/data public/logos; then
             echo "Fetched $SEASON but nothing changed — no PR opened." >> "$GITHUB_STEP_SUMMARY"
@@ -154,9 +159,13 @@ jobs:
           the full $SEASON regular season ($COUNT games), so this pulls it in.
 
           - \`node scripts/fetch-history.mjs\` — archives the finished season
-          - \`node scripts/fetch-schedule.mjs --season $YEAR --allow-shrink\` — the new one
+          - \`node scripts/fetch-schedule.mjs --season $YEAR --allow-shrink --allow-roster-change\` — the new one
 
           ## What is left for a human
+
+          **Check the \`teams.js\` diff.** The roster guard is off for this one fetch, so
+          confirm that any franchise that joined or left really did. A franchise that left
+          is still in the archived seasons, and the History tab looks its name up.
 
           **The suite will fail, and that is the chore, not a regression.** Tests that
           pin the committed data need retuning — reach for the rollover-proof fixture
