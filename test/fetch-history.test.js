@@ -4,7 +4,7 @@
 // failed on 2026-12-15 with "games is not iterable".
 
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { fetchSeason } from '../scripts/fetch-history.mjs'
+import { fetchSeason, archiveSeasons } from '../scripts/fetch-history.mjs'
 
 const LV = { id: '17', abbr: 'LV' }
 const PHX = { id: '11', abbr: 'PHX' }
@@ -60,5 +60,43 @@ describe('fetchSeason', () => {
     expect(season.totals.played).toBe(1)
     expect(season.lengths).toEqual({ Final: 7 })
     expect(season.standings.map((r) => [r.abbr, r.w, r.l])).toEqual([['LV', 1, 0], ['PHX', 0, 1]])
+  })
+})
+
+describe('archiveSeasons', () => {
+  const quiet = () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+  }
+
+  it('keeps a committed season as committed and fetches only the new one', async () => {
+    quiet()
+    const fetched = []
+    vi.stubGlobal('fetch', async (url) => {
+      fetched.push(String(url))
+      return new Response(JSON.stringify(answer(String(url))))
+    })
+    const committed2024 = { year: 2024, champion: 'NY', note: 'as committed' }
+
+    const seasons = await archiveSeasons([LV, PHX], [2025, 2024], [committed2024])
+
+    // The stub has a Finals and no earlier rounds, so the bracket names no champion and
+    // the fetched 2025 is left out. What counts here is what was fetched.
+    expect(seasons).toEqual([committed2024])
+    expect(seasons[0]).toBe(committed2024)
+    expect(fetched.some((u) => u.includes('season=2024'))).toBe(false)
+    expect(fetched.some((u) => u.includes('season=2025'))).toBe(true)
+  })
+
+  it('fetches a committed season again with refetch, and leaves it out with no champion', async () => {
+    quiet()
+    const fetched = []
+    vi.stubGlobal('fetch', async (url) => {
+      fetched.push(String(url))
+      return new Response(JSON.stringify(answer(String(url))))
+    })
+    const seasons = await archiveSeasons([LV, PHX], [2025], [{ year: 2025 }], { refetch: true })
+    expect(fetched.some((u) => u.includes('season=2025'))).toBe(true)
+    expect(seasons).toEqual([])
   })
 })

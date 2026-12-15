@@ -6,6 +6,12 @@ data/source updates, deployment). Newest day on top.
 
 ## 2026-12-15
 
+- **The viewer is on the 2027 season.** The schedule has 375 regular-season games, from May 7, 2027. The Houston Comets join the Eastern Conference in place of the Connecticut Sun, whom ESPN retired on November 1, 2026. Player stats are empty until the season tips off.
+- **The History tab has the 2026 season.** Golden State won the title 4-3 over Atlanta, in the first Game 7 of a WNBA Finals. The archive now holds 2022 to 2026.
+- **Connecticut stays in the archive.** A franchise that leaves the league now moves to a list of former teams, so the seasons that had it keep its name and logo. Without this, the History tab crashed on 2022 to 2026, where Connecticut has games.
+- **Finished seasons keep the data first committed for them.** The archive script fetched every season again each time, and ESPN's answers about old seasons had changed: a 2025 steals leader fell off the board, and retired players lost their positions. Only a new season is fetched now; `--refetch` rebuilds them all.
+- **The link preview says 2027, and it can be made again.** The card was a hand-made image with the year in it. `scripts/make-og-image.mjs` now draws it with the season from the committed data.
+
 - **The season rollover can draft its PR again.** The league published the 2027 schedule (375 games), and the first real run of the rollover step failed with "games is not iterable". Since September 30, 2026, the schedule fetch returns games and undecided playoff slots separately, and the history script still expected a plain list. A rehearsal showed a second failure behind it: the roster guard refused 2027 because the Houston Comets replace the Connecticut Sun. The rollover step now allows a roster change, and the draft PR asks for a check of the team list.
 
 ## 2026-11-27

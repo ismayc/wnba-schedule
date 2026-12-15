@@ -141,15 +141,27 @@ live season uses, and box scores are fetched from ESPN by event id, so every arc
 opens one.
 
 ```bash
-npm run fetch:history        # rebuilds the archive (a season in progress is skipped)
+npm run fetch:history        # adds a newly finished season (a season in progress is skipped)
+node scripts/fetch-history.mjs --refetch   # rebuilds every season from ESPN
 ```
+
+A season already in the file is kept as committed, and only a new one is fetched. A
+finished season does not change, but ESPN's answer about it does: when the 2027 rollover
+fetched 2022 to 2025 again, a Connecticut player fell off a 2025 leader board (ESPN had
+emptied that roster), a player's name changed, and several retired players lost their
+positions. Use `--refetch` only for a fix to the summary code itself.
+
+**A franchise that leaves stays in the archive.** Connecticut left after 2026, and the
+Houston Comets joined for 2027. `src/data/teams.js` keeps a team that drops out of the
+current season in `FORMER_TEAMS`, which `TEAM_BY_ABBR` includes and `TEAMS` does not, so
+the archived seasons still show its name and logo while the current tables leave it out.
 
 Two data caveats the archive handles explicitly:
 
 - **The league grows.** `seedings()` tables today's franchises, so a season before an
   expansion team existed would carry phantom 0-0 rows for it (Golden State joined in 2025;
   Portland and Toronto in 2026). Those rows are filtered out — 2022-24 show twelve teams,
-  2025 shows thirteen.
+  2025 shows thirteen, and 2026 shows fifteen.
 - **Archived leader boards show no team badge.** ESPN reports a player's *current* club
   even when an older season is requested, and only for players who later moved — so 2023's
   scoring leader Jewell Loyd reads as an Ace rather than a Storm, while Breanna Stewart's

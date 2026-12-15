@@ -158,6 +158,8 @@ export const TEAMS = [
   }
 ]
 
-export const TEAM_BY_ABBR = Object.fromEntries(TEAMS.map((t) => [t.abbr, t]))
+export const FORMER_TEAMS = []
+
+export const TEAM_BY_ABBR = Object.fromEntries([...FORMER_TEAMS, ...TEAMS].map((t) => [t.abbr, t]))
 
 export const ALL_ABBRS = TEAMS.map((t) => t.abbr)

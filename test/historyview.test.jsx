@@ -21,14 +21,14 @@ const mode = (name) => within(document.querySelector('.view-tools')).getByRole('
 describe('HistoryView — one season', () => {
   it('opens on the newest archived season', () => {
     const { container } = mount()
-    expect(container.querySelector('.season-pick select')).toHaveValue('2025')
-    expect(screen.getByText(/win the title/)).toHaveTextContent(/Las Vegas Aces/)
+    expect(container.querySelector('.season-pick select')).toHaveValue('2026')
+    expect(screen.getByText(/win the title/)).toHaveTextContent(/Golden State Valkyries/)
   })
 
   it('falls back to the newest season for a year it does not hold', () => {
     // 2021 ran the old single-elimination first rounds, so it is not archived.
     const { container } = mount({ season: 2021 })
-    expect(container.querySelector('.season-pick select')).toHaveValue('2025')
+    expect(container.querySelector('.season-pick select')).toHaveValue('2026')
   })
 
   it('shows the chosen season and reports a change back to the app', async () => {
@@ -194,15 +194,16 @@ describe('HistoryView — champions', () => {
     const rows = [...container.querySelectorAll('.hy-table tbody tr')].map((r) =>
       [...r.cells].map((c) => c.textContent.trim())
     )
-    expect(rows).toHaveLength(4)
-    expect(rows[0]).toEqual(['2025', 'Aces', '2', 'Mercury', '4–0', '7', 'Lynx 34-10'])
-    expect(rows[3]).toEqual(['2022', 'Aces', '1', 'Sun', '3–1', '5', 'Aces 26-10'])
+    expect(rows).toHaveLength(5)
+    expect(rows[0]).toEqual(['2026', 'Valkyries', '2', 'Dream', '4–3', '7', 'Lynx 33-11'])
+    expect(rows[1]).toEqual(['2025', 'Aces', '2', 'Mercury', '4–0', '7', 'Lynx 34-10'])
+    expect(rows[4]).toEqual(['2022', 'Aces', '1', 'Sun', '3–1', '5', 'Aces 26-10'])
   })
 
   it('says how many champions were the top seed rather than guessing', async () => {
     const { container } = mount()
     await userEvent.click(mode('Champions'))
-    expect(container.querySelector('.fine')).toHaveTextContent(/\d+ of 4 champions/)
+    expect(container.querySelector('.fine')).toHaveTextContent(/\d+ of 5 champions/)
   })
 
   it('jumps back to a season, and opens a champion’s team panel', async () => {
@@ -212,10 +213,10 @@ describe('HistoryView — champions', () => {
     await userEvent.click(mode('Champions'))
 
     await userEvent.click(container.querySelector('.hy-year'))
-    expect(onSeason).toHaveBeenCalledWith(2025)
+    expect(onSeason).toHaveBeenCalledWith(2026)
 
     await userEvent.click(container.querySelector('.hy-table .hy-team'))
-    expect(onPick).toHaveBeenCalledWith('LV', 2025)
+    expect(onPick).toHaveBeenCalledWith('GS', 2026)
   })
 })
 

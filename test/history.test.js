@@ -7,6 +7,9 @@ import { LEADER_CATEGORIES } from '../src/utils/stats.js'
 // Checked against the real record, not against the feed the data came from — a test that
 // only restates ESPN would pass on garbage.
 const FINALS = {
+  // Golden State won Game 7 68-63 on October 31, 2026, the first Game 7 in Finals history
+  // (AJC, KTVU, and Just Women's Sports recaps, checked December 15, 2026).
+  2026: ['GS', 'ATL', [4, 3], 7],
   2025: ['LV', 'PHX', [4, 0], 7],
   2024: ['NY', 'MIN', [3, 2], 5],
   2023: ['LV', 'NY', [3, 1], 5],
@@ -15,12 +18,13 @@ const FINALS = {
 
 describe('the committed history file', () => {
   it('covers every season in the all-series playoff format, newest first', () => {
-    expect(HISTORY_YEARS).toEqual([2025, 2024, 2023, 2022])
+    expect(HISTORY_YEARS).toEqual([2026, 2025, 2024, 2023, 2022])
   })
 
   it('tables only the teams that actually existed that season', () => {
     // Golden State joined in 2025; Portland and Toronto in 2026. seedings() works off
     // TODAY's franchises, so an unfiltered table would carry phantom 0-0 rows.
+    expect(HISTORY_BY_YEAR[2026].standings).toHaveLength(15)
     expect(HISTORY_BY_YEAR[2025].standings).toHaveLength(13)
     for (const year of [2024, 2023, 2022]) {
       expect(HISTORY_BY_YEAR[year].standings).toHaveLength(12)
@@ -48,7 +52,9 @@ describe('the committed history file', () => {
 // The reason this archive can't share one SERIES_LENGTH with the live app.
 describe('per-season series lengths', () => {
   it('records the Finals growing from best-of-5 to best-of-7 in 2025', () => {
-    expect(HISTORY_BY_YEAR[2025].lengths).toEqual({ R1: 3, SF: 5, Final: 7 })
+    for (const year of [2026, 2025]) {
+      expect(HISTORY_BY_YEAR[year].lengths).toEqual({ R1: 3, SF: 5, Final: 7 })
+    }
     for (const year of [2024, 2023, 2022]) {
       expect(HISTORY_BY_YEAR[year].lengths).toEqual({ R1: 3, SF: 5, Final: 5 })
     }

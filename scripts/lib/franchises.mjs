@@ -24,3 +24,15 @@ export function splitFranchises(listed, franchises) {
   const missing = [...franchises].filter((id) => id && !onList.has(id)).sort((a, b) => a - b)
   return { teams, dropped, missing }
 }
+
+// Franchises that have left the league, kept so archived seasons can still name them.
+// The 2027 rollover dropped the Connecticut Sun from TEAMS, and the History tab then
+// crashed on CON, because 2022 to 2026 still hold its games, standings, and players.
+// A team leaves the list only when the current season no longer has it; one that
+// returns (or an abbreviation that is reused) is current again and is dropped from here.
+export function formerTeams(committed, committedFormer, current) {
+  const now = new Set(current.map((t) => t.abbr))
+  const byAbbr = new Map()
+  for (const t of [...committedFormer, ...committed]) if (!now.has(t.abbr)) byAbbr.set(t.abbr, t)
+  return [...byAbbr.values()].sort((a, b) => a.displayName.localeCompare(b.displayName))
+}
